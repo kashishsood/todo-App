@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Todo App</title>
+  <link href="/styles.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-200 to-purple-300 p-6 min-h-screen">
+  <div class="max-w-3xl mx-auto bg-white p-8 rounded-xl shadow-2xl">
+    <h1 class="text-4xl font-bold text-blue-700 mb-6">Your Todo List</h1>
+    <ul id="task-list" class="space-y-3"></ul>
+    <form action="/add" method="post" class="mt-6 space-y-4">
+      <div>
+        <label class="block text-gray-700 font-semibold mb-1">Task Title</label>
+        <input type="text" name="title" required placeholder="Enter task title" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+      </div>
+      <div>
+        <label class="block text-gray-700 font-semibold mb-1">Task Description</label>
+        <textarea name="description" placeholder="Enter task description" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"></textarea>
+      </div>
+      <button type="submit" class="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 transition">Add Task</button>
+    </form>
+    <p class="mt-4"><a href="/logout" class="text-blue-600 hover:underline">Logout</a></p>
+  </div>
+  <script>
+    // Fetch and display tasks
+    fetch('/api/tasks')
+      .then(response => response.json())
+      .then(tasks => {
+        const taskList = document.getElementById('task-list');
+        tasks.forEach(task => {
+          const li = document.createElement('li');
+          li.className = `p-4 rounded-lg flex justify-between items-center ${task.status === 'completed' ? 'bg-green-100' : 'bg-yellow-100'} shadow-md`;
+          li.innerHTML = `
+            <div>
+              <span class="font-semibold">${task.title}</span>
+              <p class="text-gray-600">${task.description || 'No description'}</p>
+              <span class="text-sm text-gray-500">Status: ${task.status}</span>
+            </div>
+            <div class="flex space-x-2">
+              ${task.status !== 'completed' ? `
+                <form action="/complete/${task.id}" method="post" class="inline">
+                  <button type="submit" class="bg-green-600 text-white px-3 py-1 rounded-lg hover:bg-green-700 transition">Mark Complete</button>
+                </form>
+              ` : ''}
+              <form action="/delete/${task.id}" method="post" class="inline">
+                <button type="submit" class="bg-red-600 text-white px-3 py-1 rounded-lg hover:bg-red-700 transition">Delete</button>
+              </form>
+            </div>
+          `;
+          taskList.appendChild(li);
+        });
+      });
+  </script>
+</body>
+</html>
